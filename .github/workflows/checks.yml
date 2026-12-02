@@ -53,7 +53,7 @@ jobs:
           enable-cache: true
 
       - name: Lint
-        run: uv run ruff check src/ tests/
+        run: uv run ruff check --config pyproject.toml src/ tests/
 
       - name: Type check (Linux)
         run: uv run pyright --pythonplatform Linux

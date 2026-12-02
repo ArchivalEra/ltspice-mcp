@@ -1,0 +1,39 @@
+{
+  "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
+  "knobs_sha256": "c36076669f820ae2bd81580cb96cb32110c0586a2c00648b338a21f6f243428d",
+  "local_scripts": {
+    "reflect-local/hook.py": "0c0b7e7d8dd7eec0e493ce2823dfe262e67170009ef8f52d55530f44a949a87c"
+  },
+  "lock_core": true,
+  "off_gates": [
+    "check_ab.py",
+    "check_invariants.py",
+    "check_locks.py",
+    "check_pins.py",
+    "check_world.py",
+    "doctor.py"
+  ],
+  "policy_files": {
+    "secrets.json": "129c9e0177fd605ba69a8d10a1b51725066bf7495428ad69beed5c3a43c8daf2"
+  },
+  "principles": {
+    "no_principles": false,
+    "principles_md_sha256": "41fc9d9c21258e945ce8a72eef92546983585c5a8407acaaac7b0f42fc5e6954"
+  },
+  "questions": {
+    "questions/01-example.md": {
+      "body_sha256": "6a8a8f7950aa8f0ffd4c7327891a0655eca1f60fc928bc163cc83ba022b84b34",
+      "settling": "`python3 -c \"raise SystemExit(0)\"` -- rc=0 settles A; rc=1 settles B",
+      "sha256": "bd295f8fc05e1fce6709513cad5724d06ea67edc66b84852561b29ff68c2e494",
+      "status": "resolved"
+    }
+  },
+  "questions_dir": "questions",
+  "repo": "ArchivalEra/ltspice-mcp",
+  "revoked_ids": [],
+  "schema": 2,
+  "suite_seq": 24,
+  "suite_tree_sha256": "9c7845a9baa1db079ced22c1023e454aaf5c576709d46f6867a2413ea0d0f606",
+  "upstream_release_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
+  "upstream_repo": "ArchivalEra/Einfacht"
+}

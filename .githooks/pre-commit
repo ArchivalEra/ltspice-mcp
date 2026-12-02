@@ -14,8 +14,8 @@ mapfile -t files < <(
 )
 [ ${#files[@]} -eq 0 ] && exit 0
 
-uv run ruff format "${files[@]}"
-uv run ruff check --fix "${files[@]}"
+uv run ruff format --config pyproject.toml "${files[@]}"
+uv run ruff check --config pyproject.toml --fix "${files[@]}"
 
 # Re-stage whatever the formatter/fixer rewrote.
 git add "${files[@]}"
