@@ -1,8 +1,10 @@
 {
   "approver_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
-  "knobs_sha256": "c36076669f820ae2bd81580cb96cb32110c0586a2c00648b338a21f6f243428d",
+  "knobs_sha256": "6d65ca24d041d5dd23514d44a72f4827556cd1964d85bc302ac1554995de7994",
   "local_scripts": {
-    "reflect-local/hook.py": "0c0b7e7d8dd7eec0e493ce2823dfe262e67170009ef8f52d55530f44a949a87c"
+    "reflect-local/hook.py": "133ef51078819b0c09e9da75d2630a389b991b465991380dfb748a58318fbeea",
+    "reflect-local/measure_ltspice.py": "43d659b7ef7a4209cfb41b73ef8959fd583741433f29c008ffac526fb1377d02",
+    "reflect-local/principles.json": "3ba9492a807ccd30637532e9d280170914b4d118f858ed92ecfa9cb9ae0a0911"
   },
   "lock_core": true,
   "off_gates": [
@@ -18,7 +20,7 @@
   },
   "principles": {
     "no_principles": false,
-    "principles_md_sha256": "41fc9d9c21258e945ce8a72eef92546983585c5a8407acaaac7b0f42fc5e6954"
+    "principles_md_sha256": "333a34c264a7212d28da54f84344857679468610abc88fc9678d2462607075b2"
   },
   "questions": {
     "questions/01-example.md": {
@@ -32,8 +34,9 @@
   "repo": "ArchivalEra/ltspice-mcp",
   "revoked_ids": [],
   "schema": 2,
-  "suite_seq": 24,
-  "suite_tree_sha256": "9c7845a9baa1db079ced22c1023e454aaf5c576709d46f6867a2413ea0d0f606",
-  "upstream_release_pub": "-----BEGIN PUBLIC KEY-----\nMCowBQYDK2VwAyEAvf9ckQEI6CkK30ookgtqjT6I3H0PXzo6ov25212pyDQ=\n-----END PUBLIC KEY-----\n",
-  "upstream_repo": "ArchivalEra/Einfacht"
+  "suite_seq": 33,
+  "suite_tree_sha256": "216cd38715abded2f2b587200260b24aa2090c2f5fffdcbeda8bd2e4a52dd934",
+  "upstream_ref": "refs/heads/main",
+  "upstream_repo": "ArchivalEra/Einfacht",
+  "upstream_workflow": "ArchivalEra/Einfacht/.github/workflows/attest-suite.yml"
 }

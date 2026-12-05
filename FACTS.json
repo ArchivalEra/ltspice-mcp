@@ -1,45 +1,70 @@
 {
  "schema": 1,
- "generated": "2026-12-02T12:16:47+0800",
+ "generated": "2026-12-05T17:01:19+0800",
  "_why": "facts.ledger_why",
  "facts": {
   "py_files": {
-   "value": 617,
+   "value": 618,
    "cmd": "python3 zreflect/facts.py --count -files .py",
    "source": "repo",
-   "measured_at": "2026-12-02T12:16:47+0800",
-   "first_seen": "2026-12-02",
-   "note": "facts.note.example_fact"
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
   },
   "md_files": {
-   "value": 252,
+   "value": 254,
    "cmd": "python3 zreflect/facts.py --count -files .md",
    "source": "repo",
-   "measured_at": "2026-12-02T12:16:47+0800",
-   "first_seen": "2026-12-02"
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
   },
   "py_lines": {
-   "value": 339387,
+   "value": 341070,
    "cmd": "python3 zreflect/facts.py --count -lines .py",
    "source": "repo",
-   "measured_at": "2026-12-02T12:16:47+0800",
-   "first_seen": "2026-12-02",
-   "note": "facts.note.bare_number_demo"
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
   },
   "md_lines": {
-   "value": 22462,
+   "value": 22520,
    "cmd": "python3 zreflect/facts.py --count -md",
    "source": "repo",
-   "measured_at": "2026-12-02T12:16:47+0800",
-   "first_seen": "2026-12-02",
-   "note": "facts.note.excludes_machine_block"
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
+  },
+  "default_simulator": {
+   "value": "ngspice",
+   "cmd": "python3 -c \"import tomllib;print(tomllib.load(open('ltspice-mcp.toml','rb'))['simulator']['default'])\"",
+   "source": "config",
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
+  },
+  "ngspice_tests_files": {
+   "value": 10,
+   "cmd": "python3 -c \"import glob;print(len(glob.glob('tests/test_ngspice_*.py')+glob.glob('tests/test_ngbehavior.py')))\"",
+   "source": "tests",
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
+  },
+  "figure_qa_scripts": {
+   "value": 4,
+   "cmd": "python3 -c \"import glob;print(len(glob.glob('deliverables/figures-src/*.py')))\"",
+   "source": "deliverables",
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
+  },
+  "history_notes": {
+   "value": 3,
+   "cmd": "python3 -c \"import os;print(sum(1 for _,_,fs in os.walk('HISTORY') for f in fs if f.endswith('.md')))\"",
+   "source": "history",
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05"
   },
   "core_seal": {
-   "value": "9c7845a9baa1db079ced22c1023e454aaf5c576709d46f6867a2413ea0d0f606",
-   "cmd": "python3 zreflect/registry.py --verify-seal",
+   "value": "216cd38715abded2f2b587200260b24aa2090c2f5fffdcbeda8bd2e4a52dd934",
+   "cmd": "python3 zreflect/trust.py --verify-seal",
    "source": "seal",
-   "measured_at": "2026-12-02T12:16:47+0800",
-   "first_seen": "2026-12-02",
+   "measured_at": "2026-12-05T17:01:19+0800",
+   "first_seen": "2026-12-05",
    "note": "facts.note.core_seal"
   }
  }

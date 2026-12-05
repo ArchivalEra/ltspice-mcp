@@ -1,7 +1,8 @@
 # STATE.md
 
-> live state: cite ledger values with double brackets (keys from FACTS.json) here in the intro blockquote.
-> Everything below is rendered from `FACTS.json` by `facts.py --render-doc`.
+> Default simulator: `[[default_simulator]]` (`[[ngspice_tests_files]]` ngspice test modules, `[[figure_qa_scripts]]` figure QA scripts, `[[history_notes]]` notes in `HISTORY/`).
+> Ledger totals: `[[py_files]]` Python files (`[[py_lines]]` lines), `[[md_files]]` Markdown files (`[[md_lines]]` lines), seal `[[core_seal]]`.
+> Everything below is rendered from `FACTS.json` by `zreflect/facts.py --render-doc`; narrative rationale and tool notes live in `HISTORY/`.
 
 <!-- AUTO:FACTS -->
 > This block is rendered by `zreflect/facts.py --render-doc` from `FACTS.json`; **do not edit by hand** (pre-commit recomputes and `git add`s it).
@@ -9,13 +10,17 @@
 
 | key | value | measured at | replay cmd |
 |---|---|---|---|
-| `core_seal` | `9c7845a9baa1db07...` | 2026-12-02T12:16:47+0800 | `python3 zreflect/registry.py --verify-seal` |
-| `md_files` | **252** | 2026-12-02T12:16:47+0800 | `python3 zreflect/facts.py --count -files .md` |
-| `md_lines` | **22462** | 2026-12-02T12:16:47+0800 | `python3 zreflect/facts.py --count -md` |
-| `py_files` | **617** | 2026-12-02T12:16:47+0800 | `python3 zreflect/facts.py --count -files .py` |
-| `py_lines` | **339387** | 2026-12-02T12:16:47+0800 | `python3 zreflect/facts.py --count -lines .py` |
+| `core_seal` | `216cd38715abded2...` | 2026-12-05T17:01:19+0800 | `python3 zreflect/trust.py --verify-seal` |
+| `default_simulator` | **ngspice** | 2026-12-05T17:01:19+0800 | `python3 -c "import tomllib;print(tomllib.load(open('ltspice-mcp.toml','rb'))['simulator']['default'])"` |
+| `figure_qa_scripts` | **4** | 2026-12-05T17:01:19+0800 | `python3 -c "import glob;print(len(glob.glob('deliverables/figures-src/*.py')))"` |
+| `history_notes` | **3** | 2026-12-05T17:01:19+0800 | `python3 -c "import os;print(sum(1 for _,_,fs in os.walk('HISTORY') for f in fs if f.endswith('.md')))"` |
+| `md_files` | **254** | 2026-12-05T17:01:19+0800 | `python3 zreflect/facts.py --count -files .md` |
+| `md_lines` | **22520** | 2026-12-05T17:01:19+0800 | `python3 zreflect/facts.py --count -md` |
+| `ngspice_tests_files` | **10** | 2026-12-05T17:01:19+0800 | `python3 -c "import glob;print(len(glob.glob('tests/test_ngspice_*.py')+glob.glob('tests/test_ngbehavior.py')))"` |
+| `py_files` | **618** | 2026-12-05T17:01:19+0800 | `python3 zreflect/facts.py --count -files .py` |
+| `py_lines` | **341070** | 2026-12-05T17:01:19+0800 | `python3 zreflect/facts.py --count -lines .py` |
 
-5 facts.
+9 facts.
 <!-- /AUTO:FACTS -->
 
 <!-- AUTO:GATES -->
@@ -39,10 +44,9 @@
 | `check_snapshots.py`（module-level snapshot gate） | commit | a mutable global imported across modules is a value copy (stale snapshot): switch to importing the module and reading the attribute | `REFLECT_SNAPSHOT_ROOT` | -- |
 | `check_stale.py`（Stale-assertion gate） | commit | sha provenance / retired names / age check | `REFLECT_DOCS`, `REFLECT_FACTS`, `REFLECT_HISTORY_SECS`, `REFLECT_RETIRED`, `REFLECT_STALE_DAYS` | -- |
 | `check_world.py`（world gate） | commit | declarative validation target: world reconciliation of a multi-line repo's shared validation environment | `REFLECT_WORLD`, `REFLECT_WORLD_LINE` | a single-line repo does not need it: spec not configured => state it is off |
-| `hook.py`（Hook entry） | start-of-work | the single mouth called by other hook systems: commit re-renders, verifies staged READMEs and runs commit+start-of-work gates; --chain/--uninstall | `REFLECT_DOC` | the hook entry is invoked by git, not attached to the pre-commit phase |
 | `check_explain.py`（Comment discipline） | start-of-work | strict: no docstrings; mismatch: explanation chars within AST complexity budget | `REFLECT_COMMENTS` | only disabled when REFLECT_COMMENTS=off is explicitly set |
 | `check_history.py`（History document） | start-of-work | the one carrier where prose is allowed: single file or fold directory must exist and stay off every scan surface | `REFLECT_HISTORY`, `REFLECT_HISTORY_MODE`, `REFLECT_DOCS`, `REFLECT_READMES`, `REFLECT_QUESTIONS`, `REFLECT_FACTS` | a repo that keeps no history document states so by pointing REFLECT_HISTORY at nothing; the exemption then has no subject |
 | `doctor.py`（start-of-work doctor） | start-of-work | process / port liveness (probes things that can die => runs_at=start-of-work, not in pre-commit) | `REFLECT_DOCTOR`, `REFLECT_DOCTOR_TIMEOUT` | this repo has no doctor.json spec: no process/port liveness is checked => state it is off |
 
-19 gates; 13 may be disabled.
+18 gates; 12 may be disabled.
 <!-- /AUTO:GATES -->

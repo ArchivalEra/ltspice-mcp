@@ -1,6 +1,6 @@
 # AGENTS.md
 
-Routing and project-specific rules for this independently maintained `ltspice-mcp` fork (`GPL-3.0-or-later`).
+Routing and project-specific rules for this `ltspice-mcp` fork (`dev` development branch off clean upstream `master`, `GPL-3.0-or-later`).
 Core engineering specs for the simulator server live in [CLAUDE.md](CLAUDE.md), [docs/DESIGN.md](docs/DESIGN.md), [docs/USAGE.md](docs/USAGE.md), and [docs/TESTING.md](docs/TESTING.md).
 
 ## Truth Sources & Gates
@@ -19,9 +19,9 @@ uv run ruff check --config pyproject.toml src/ tests/
 uv run pyright --pythonplatform Linux
 ```
 
-## Independent Fork & License Scope
+## Fork Scope & License
 
-- Keep `GPL-3.0-or-later` licensing and upstream attribution intact (`upstream` = `https://github.com/cognitohazard/ltspice-mcp.git`, push-disabled).
+- Keep `GPL-3.0-or-later` licensing and upstream attribution intact (`upstream` = `https://github.com/cognitohazard/ltspice-mcp.git`, push-disabled, tracking only `upstream/master`; local `master` mirrors `upstream/master`, while Einfacht and fork development live on `dev`).
 - `zreflect/` and root `ruff.toml` are sealed by `zreflect/SEAL.json`; `src/` and `tests/` use `pyproject.toml` (`--config pyproject.toml`). Never open upstream PRs carrying Einfacht files.
 - Prefer pure Linux `ngspice` (`default = "ngspice"`) with zero Wine dependencies for SPICE simulation and waveform extraction.
 

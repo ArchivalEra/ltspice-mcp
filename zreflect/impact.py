@@ -5,6 +5,7 @@ import fnmatch
 import os
 import subprocess
 import sys
+from typing import Any
 
 import gate
 import knobs
@@ -25,7 +26,10 @@ _GLOBAL_FALLBACK_PREFIXES = (
 
 
 def _norm(path):
-    return str(path or "").replace("\\", "/").lstrip("./")
+    p = str(path or "").replace("\\", "/")
+    while p.startswith("./"):
+        p = p[2:]
+    return p.lstrip("/")
 
 
 def _split_list(val):
@@ -47,56 +51,41 @@ def _history_knob_path(knob_values, hmode):
 
 
 def _knob_paths(knob_values=None):
-    qdir = _norm(_knob_val("REFLECT_QUESTIONS", knob_values) or "questions").rstrip("/")
     raw_mode = _knob_val("REFLECT_HISTORY_MODE", knob_values).strip().lower()
     hmode = "folder" if raw_mode in knobs.HISTORY_FOLDER_MODES else "file"
     hpath = _history_knob_path(knob_values, hmode)
-    return {
-        "docs": set(_split_list(_knob_val("REFLECT_DOCS", knob_values))),
-        "facts": _norm(_knob_val("REFLECT_FACTS", knob_values) or "FACTS.json"),
-        "readmes": set(_split_list(_knob_val("REFLECT_READMES", knob_values))),
-        "history": hpath,
-        "history_mode": hmode,
-        "history_prefix": (hpath + "/") if hpath else "",
-        "questions_prefix": (qdir + "/") if qdir else "questions/",
-        "secrets": _norm(_knob_val("REFLECT_SECRETS", knob_values) or "secrets.json"),
-        "lint_cfg": _norm(_knob_val("REFLECT_LINT_CONFIG", knob_values) or "ruff.toml"),
-        "invariants": _norm(_knob_val("REFLECT_INVARIANTS", knob_values) or "invariants.json"),
-        "locks": _norm(_knob_val("REFLECT_LOCKS", knob_values) or "upstream-lock.json"),
-        "pins": _norm(_knob_val("REFLECT_PINS", knob_values) or "pins.json"),
-        "ab": _norm(_knob_val("REFLECT_AB", knob_values) or "ab.json"),
-        "world": _norm(_knob_val("REFLECT_WORLD", knob_values) or "world.json"),
-        "doctor": _norm(_knob_val("REFLECT_DOCTOR", knob_values) or "doctor.json"),
-    }
-
-
-def _is_history_rel(rel, kp):
-    return rel == kp["history"] or (kp["history_mode"] == "folder" and kp["history_prefix"] and rel.startswith(kp["history_prefix"]))
+    mapping: dict[str, tuple[str, Any]] = {}
+    for k, (kind, _dflt, _sem) in knobs.REGISTRY.items():
+        if k in ("REFLECT_HISTORY", "REFLECT_HISTORY_MODE"):
+            continue
+        if kind == "list":
+            raw_v = (knob_values.get(k) if knob_values is not None else knobs.raw(k)) if k == "REFLECT_READMES" else None
+            val = _knob_val(k, knob_values) if raw_v is None else raw_v
+            mapping[k] = ("set", set(_split_list(val)))
+        elif kind == "dir":
+            p = _norm(_knob_val(k, knob_values)).rstrip("/")
+            mapping[k] = ("prefix", (p + "/") if p else "")
+        elif kind == "file":
+            mapping[k] = ("exact", _norm(_knob_val(k, knob_values)))
+    mapping["REFLECT_HISTORY"] = ("prefix" if hmode == "folder" else "exact",
+                                  (hpath + "/" if hmode == "folder" and hpath else hpath))
+    mapping["REFLECT_HISTORY_MODE"] = mapping["REFLECT_HISTORY"]
+    return mapping
 
 
 def _matches_knob(rel, gate_knobs, kp):
-    set_knobs = (
-        ("REFLECT_DOCS", kp["docs"]),
-        ("REFLECT_READMES", kp["readmes"]),
-    )
-    eq_knobs = (
-        ("REFLECT_FACTS", kp["facts"]),
-        ("REFLECT_SECRETS", kp["secrets"]),
-        ("REFLECT_LINT_CONFIG", kp["lint_cfg"]),
-        ("REFLECT_INVARIANTS", kp["invariants"]),
-        ("REFLECT_LOCKS", kp["locks"]),
-        ("REFLECT_PINS", kp["pins"]),
-        ("REFLECT_AB", kp["ab"]),
-        ("REFLECT_WORLD", kp["world"]),
-        ("REFLECT_DOCTOR", kp["doctor"]),
-    )
-    if any(k in gate_knobs and rel in paths for k, paths in set_knobs):
-        return True
-    if any(k in gate_knobs and rel == path for k, path in eq_knobs):
-        return True
-    if ("REFLECT_HISTORY" in gate_knobs or "REFLECT_HISTORY_MODE" in gate_knobs) and _is_history_rel(rel, kp):
-        return True
-    return "REFLECT_QUESTIONS" in gate_knobs and rel.startswith(kp["questions_prefix"])
+    for k in gate_knobs:
+        entry = kp.get(k)
+        if not entry:
+            continue
+        mode, val = entry
+        if mode == "set" and rel in val:
+            return True
+        if mode == "exact" and val and rel == val:
+            return True
+        if mode == "prefix" and val and rel.startswith(val):
+            return True
+    return False
 
 
 def _matches_scope(rel, scopes):
@@ -133,16 +122,33 @@ def affected_plan(changed_paths, phase_gates, knob_values=None):
             "selected": selected, "total": total, "changed_count": len(normed)}
 
 
+def _parse_porcelain_z(stdout):
+    tokens, paths, idx = stdout.split("\0"), [], 0
+    while idx < len(tokens):
+        tok = tokens[idx]
+        idx += 1
+        if len(tok) < 4:
+            continue
+        status, dest = tok[:2], tok[3:]
+        if dest:
+            paths.append(_norm(dest))
+        if ("R" in status or "C" in status) and idx < len(tokens):
+            if tokens[idx]:
+                paths.append(_norm(tokens[idx]))
+            idx += 1
+    return paths
+
+
 def _parse_porcelain(stdout):
-    paths = []
+    if "\0" in stdout:
+        return _parse_porcelain_z(stdout)
+    paths: list[str] = []
     for ln in stdout.splitlines():
         if len(ln) < 4:
             continue
         entry = ln[3:].strip()
-        if " -> " in entry:
-            entry = entry.split(" -> ", 1)[1].strip()
-        if entry:
-            paths.append(_norm(entry))
+        parts = entry.split(" -> ", 1) if " -> " in entry else (entry,)
+        paths.extend(_norm(p.strip()) for p in parts if p.strip())
     return paths
 
 
@@ -153,7 +159,7 @@ def git_changed_files(repo_root=None):
     """
     root = repo_root if repo_root is not None else gate.GATE_REPO
     try:
-        r = subprocess.run(["git", "-C", root, "status", "--porcelain", "-uall"],
+        r = subprocess.run(["git", "-C", root, "status", "--porcelain", "-uall", "-z"],
                            capture_output=True, text=True, timeout=15,
                            encoding="utf-8", errors="replace")
         if r.returncode != 0:
@@ -162,11 +168,11 @@ def git_changed_files(repo_root=None):
         if paths:
             return paths
         for ref in ("@{upstream}", "origin/main", "origin/master"):
-            up = subprocess.run(["git", "-C", root, "diff", "--name-only", f"{ref}..HEAD"],
+            up = subprocess.run(["git", "-C", root, "diff", "--name-only", "--no-renames", "-z", f"{ref}..HEAD"],
                                 capture_output=True, text=True, timeout=15,
                                 encoding="utf-8", errors="replace")
             if up.returncode == 0:
-                return [_norm(ln) for ln in up.stdout.splitlines() if ln.strip()]
+                return [_norm(ln) for ln in up.stdout.split("\0") if ln]
         return None
     except (OSError, subprocess.TimeoutExpired):
         return None
@@ -203,6 +209,10 @@ def _cases():
         ("impact.clean_empty_list",
          lambda: not affected_plan([], fake_gates)["full_fallback"]
                  and affected_plan([], fake_gates)["selected"] == []),
+        ("★ impact.dot_prefix_and_z_rename_nonascii",
+         lambda: affected_plan([".github/workflows/gates.yml"], fake_gates)["full_fallback"]
+                 and _parse_porcelain(f"R  dst.md\0questions/01-{chr(0x4F60) + chr(0x597D)}.md\0")
+                 == ["dst.md", f"questions/01-{chr(0x4F60) + chr(0x597D)}.md"]),
     ]
 
 
@@ -212,15 +222,8 @@ def main(argv):
         return rc
     if "--selftest" in argv:
         return selftest(M("gate.title.registry"), _cases())
-    changed = git_changed_files()
-    import registry  # noqa: PLC0415
-    gs = registry.runnable("commit")
-    plan = affected_plan(changed, gs)
-    print(M("registry.affected_plan", selected=len(plan["selected"]),
-            total=plan["total"], reason=plan["reason"]))
-    for g in plan["selected"]:
-        print("  · %s" % g["file"])
-    return 0
+    print(M("impact.module_only"), file=sys.stderr)
+    return 2
 
 
 MODULE = module_meta("Affected gate selector",

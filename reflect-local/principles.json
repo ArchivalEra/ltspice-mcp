@@ -1,0 +1,17 @@
+[
+  {
+    "id": "linux_ngspice_default",
+    "text": "Linux-native `ngspice` is the configured default simulator (`ltspice-mcp.toml` sets `default = \"ngspice\"` and `ngspice` is on `PATH`).",
+    "cmd": "python3 -c \"import shutil,sys,tomllib;c=tomllib.load(open('ltspice-mcp.toml','rb'))['simulator'];p=shutil.which('ngspice');print(f'default={c.get(\\\"default\\\")} ngspice={p}');sys.exit(0 if c.get('default')=='ngspice' and p else 1)\""
+  },
+  {
+    "id": "figure_qa_tools_present",
+    "text": "Figure quality gates (`whiten.py`, `check_svg_fig.py`, `collide3.py`, `overlaptext.py`) exist under `deliverables/figures-src/`.",
+    "cmd": "python3 -c \"import os,sys;req=('whiten.py','check_svg_fig.py','collide3.py','overlaptext.py');miss=[f for f in req if not os.path.isfile(os.path.join('deliverables/figures-src',f))];print('missing_qa=%d' % len(miss));sys.exit(1 if miss else 0)\""
+  },
+  {
+    "id": "history_folder_clean",
+    "text": "Narrative notes live exclusively inside `HISTORY/` under `REFLECT_HISTORY_MODE=folder`, with zero root `HISTORY.md`.",
+    "cmd": "python3 zreflect/registry.py --enforce check_history.py"
+  }
+]
